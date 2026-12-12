@@ -1,11 +1,11 @@
 import { defineConfig } from "tsdown";
 
 export default defineConfig({
-  entry: ["src/index.ts"],
-  format: ["cjs", "esm"],
-  platform: "browser",
-  sourcemap: true,
-  minify: "dce-only",
-  clean: true,
-  outExtensions: ({ format }) => ({ js: format === "es" ? ".js" : ".cjs" }),
+  attw: true,
+  publint: true,
+  dts: true,
+  exports: true,
+  outExtensions: ({ format }) => ({
+    js: format === "cjs" ? ".cjs" : ".js",
+  }),
 });

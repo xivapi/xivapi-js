@@ -1,5 +1,4 @@
-import { describe, expect, it } from "vitest";
-import XIVAPI from "../../src";
+import XIVAPI from "..";
 
 describe("@xivapi/js", () => {
   const xiv = new XIVAPI();
