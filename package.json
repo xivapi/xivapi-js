@@ -29,19 +29,19 @@
   "dependencies": {
     "consola": "^3.4.2",
     "picocolors": "^1.1.1",
-    "std-env": "^4.2.0"
+    "std-env": "^4.3.0"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
-    "@biomejs/biome": "2.5.1",
+    "@biomejs/biome": "2.6.11",
     "@tsconfig/node24": "^24.0.6",
-    "@types/node": "^26.2.0",
-    "@vitest/coverage-v8": "^4.1.11",
+    "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "bumpp": "^12.3.0",
     "publint": "^0.3.25",
-    "tsdown": "^0.22.14",
+    "tsdown": "^0.23.10",
     "typescript": "^7.0.2",
-    "vitest": "^4.1.11"
+    "vitest": "^5.1.2"
   },
   "engines": {
     "node": ">=24.0.0"
