@@ -3,69 +3,47 @@
 [![npm version](https://badge.fury.io/js/%40xivapi%2Fjs.svg)](https://badge.fury.io/js/%40xivapi%2Fjs)
 [![license](https://img.shields.io/github/license/xivapi/xivapi-js.svg)](LICENSE)
 
-A JavaScript library for working with [XIVAPI v2](https://v2.xivapi.com/), providing a source of Final Fantasy XIV game data. It lets you fetch, search, and use FFXIV data easily in a promise-based manner.
+A JavaScript library for working with [XIVAPI v2](https://v2.xivapi.com/), providing a source of Final Fantasy XIV game data. It lets you fetch, search, and use FFXIV data easily in a promise-based manner. This package is `ESM`-only; requires Node.js 24+ (No longer supports CommonJS, see this guide on [how to migrate to ESM](https://deno.com/blog/convert-cjs-to-esm)).
 
-> [!WARNING]
-> `@xivapi/js@0.4.5` (using XIVAPI v1) is now deprecated. Please use it at your own risk. We strongly recommend you update to the latest version. Migration guide and details: <https://v2.xivapi.com/docs/migrate/>.
-
-If you need help or run into any issues, please [open an issue](https://github.com/xivapi/xivapi-js/issues) on GitHub or join the [Discord] for support.
+If you need help or run into any issues, please [open an issue](https://github.com/xivapi/xivapi-js/issues) on GitHub or join the [Discord](https://discord.gg/MFFVHWC) for support.
 
 ## Installation
 
 ```sh
-npm install @xivapi/js # or pnpm/yarn/bun/deno
+npm install @xivapi/js
 ```
 
-This package supports importing via a CDN instead of using the above terminal command, please use the following URL if you want to non-Node.js environment: `https://cdn.jsdelivr.net/npm/@xivapi/js/+esm`.
+This package supports importing via a CDN instead of using the above terminal command; use the following URL in non-Node.js environments: `https://cdn.jsdelivr.net/npm/@xivapi/js/+esm`.
 
-## Basic Usage
+## Example Usage
 
-```js
-import XIVAPI from "@xivapi/js";
+```ts
+import { Client } from "@xivapi/js";
 
-const client = new XIVAPI();
+const xiv = new Client(); // use api defaults
+const custom = new Client({ language: "jp" });
 
-// Override the default client options
-const customClient = new XIVAPI({
-  version: "7.55",
-  language: "ja",
-  verbose: true
+type Item = { Name: string }; // optional typings
+
+// Fetch rows and related data that matches
+const { data } = await xiv.search<Item>({
+  query: 'Name~"gil"', sheets: "Item", fields: "Name"
 });
 
-// Get a particular 'row_id' from a predefined sheet
-const item = await client.items.get(1);
-console.log(item.fields.Name);
-
-// Search for row (or rows) in from game sheets
-const params = { query: 'Name~"gil"', sheets: "Item" };
-const { results } = await client.search(params);
-console.log(results[0]);
-
-// Get game assets (images/maps)
-const assets = await client.data.assets();
-const asset = await assets.get({
-  path: "ui/icon/051000/051474_hr1.tex",
-  format: "png", // Supports "png", "jpg", or "webp"
-});
-
-// List all game sheets available
-const sheets = await client.data.sheets();
-const quests = await sheets.list("Quest");
-console.log(quests);
-
-// List all support game versions on XIVAPI
-const versions = await client.data.versions();
-console.log(versions[0]);
+console.log(data.results[0].fields.Name); // "Gil"
 ```
 
 ## Contributing
 
-Thanks for your interest in contributing! We welcome contributions of all kinds, including bug fixes, new features, documentation improvements, and translations.
+Thanks for your interest in contributing! We welcome contributions of all kinds, including bug fixes, new features, and documentation improvements.
 
-For details on getting started, coding standards, and submitting PRs, please refer to our [Contributor Manual](/CONTRIBUTING.md).
+This package targets ESM on Node.js 24+ and doesn't require `pnpm` to develop – although `pnpm` is recommended for its caching.
+
+1. Fork the repository and create a new branch for your change.
+2. Install dependencies (`pnpm install` or your preferred package manager).
+3. Make your changes and run the `lint` (`biome check --write`) and `test` (`vitest --coverage`) scripts.
+4. Run `build` (`tsdown`) if you want to verify the compiled output before opening a pull request.
 
 ## License
 
-This project is licensed under the MIT License. See [`LICENSE`](/LICENSE) for details.
-
-[Discord]: https://discord.gg/MFFVHWC
+This project is licensed under the [MIT License](/LICENSE).
