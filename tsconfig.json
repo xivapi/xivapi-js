@@ -2,7 +2,7 @@
   "extends": "@tsconfig/node24/tsconfig.json",
   "compilerOptions": {
     "module": "esnext",
-    "types": ["node", "vitest/globals"],
+    "types": ["node"],
     "moduleResolution": "bundler",
     "noEmit": true,
     "sourceMap": true,

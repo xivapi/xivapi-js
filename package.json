@@ -2,10 +2,7 @@
   "name": "@xivapi/js",
   "version": "1.0.8",
   "description": "A Node.JS wrapper for xivapi.com",
-  "keywords": [
-    "xivapi",
-    "ffxiv"
-  ],
+  "keywords": ["ffxiv", "xivapi"],
   "homepage": "https://github.com/xivapi/xivapi-js",
   "bugs": "https://github.com/xivapi/xivapi-js/issues",
   "repository": "git+https://github.com/xivapi/xivapi-js.git",
@@ -16,18 +13,16 @@
     ".": "./dist/index.js",
     "./package.json": "./package.json"
   },
-  "files": [
-    "dist"
-  ],
+  "files": ["dist"],
   "scripts": {
     "build": "tsdown",
     "format": "biome format --write",
     "lint": "biome check --write",
-    "test": "vitest --coverage",
-    "version": "pnpm changeset version && pnpm i --no-frozen-lockfile"
+    "test": "vitest --coverage"
   },
   "dependencies": {
     "consola": "^3.4.2",
+    "ofetch": "^1.5.1",
     "picocolors": "^1.1.1",
     "std-env": "^4.3.0"
   },
