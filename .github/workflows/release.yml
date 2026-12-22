@@ -19,16 +19,19 @@ jobs:
       contents: write # create the tag, release, and read the repo
       id-token: write # npm OIDC trusted publishing
     steps:
-      - uses: actions/checkout@v5
+      - uses: actions/checkout@v7
         with:
           # Check out the merge commit so package.json has the bumped version
           ref: ${{ github.event.pull_request.merge_commit_sha }}
           fetch-depth: 0
 
-      - uses: actions/setup-node@v5
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
         with:
-          node-version: 22
-          registry-url: https://registry.npmjs.org
+          node-version: 24
+          cache: "pnpm"
 
       - name: Read version
         id: version
@@ -45,14 +48,14 @@ jobs:
               sha: context.payload.pull_request.merge_commit_sha,
             })
 
-      - run: npm ci
-      - run: npm run build --if-present
+      - run: pnpm ci
+      - run: pnpm build --if-present
 
       # Generate the GitHub Release notes from conventional commits
-      - run: npx changelogithub
+      - run: pnx changelogithub
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       # Publish with npm OIDC trusted publishing (no NPM_TOKEN needed).
       # Requires npm CLI >= 11.5.1 and a configured trusted publisher on npmjs.com.
-      - run: npm publish
+      - run: pnpm publish
