@@ -41,20 +41,28 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
+            const tag = `v${{ steps.version.outputs.version }}`;
             await github.rest.git.createRef({
               owner: context.repo.owner,
               repo: context.repo.repo,
-              ref: `refs/tags/v${{ steps.version.outputs.version }}`,
+              ref: `refs/tags/${tag}`,
               sha: context.payload.pull_request.merge_commit_sha,
-            })
+            });
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+
+      - name: Sync tags locally
+        run: git fetch --tags --force
 
       - run: pnpm ci
       - run: pnpm build --if-present
 
       # Generate the GitHub Release notes from conventional commits
-      - run: pnx changelogithub
+      - name: Create GitHub release
+        run: pnx changelogithub --to "v${VERSION}"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          VERSION: ${{ steps.version.outputs.version }}
 
       # Publish with npm OIDC trusted publishing (no NPM_TOKEN needed).
       # Requires npm CLI >= 11.5.1 and a configured trusted publisher on npmjs.com.
