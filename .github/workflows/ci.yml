@@ -78,13 +78,6 @@ jobs:
 
       - name: Deno
         if: matrix.runtime == 'deno'
-        uses: pnpm/action-setup@v6
-      - if: matrix.runtime == 'deno'
-        uses: actions/setup-node@v7
-        with:
-          node-version: 24
-          cache: "pnpm"
-      - if: matrix.runtime == 'deno'
         uses: denoland/setup-deno@v2
         with:
           cache: true
@@ -108,7 +101,11 @@ jobs:
               bun test
               ;;
             deno)
-              pnpm ci
+              if [ -f deno.lock ]; then
+                deno install --frozen-lockfile
+              else
+                deno install --no-save
+              fi
               deno task test
               ;;
           esac
