@@ -1,14 +1,14 @@
 {
-  "extends": "@tsconfig/node22/tsconfig.json",
+  "extends": "@tsconfig/node24/tsconfig.json",
   "compilerOptions": {
-    "target": "esnext",
-    "moduleResolution": "nodenext",
+    "module": "esnext",
     "types": ["node"],
-    "declaration": true,
-    "preserveConstEnums": true,
-    "resolveJsonModule": true,
-    "outDir": "dist",
-    "rootDir": "."
+    "moduleResolution": "bundler",
+    "noEmit": true,
+    "sourceMap": true,
+    "allowImportingTsExtensions": true,
+    "skipLibCheck": false,
+    "resolveJsonModule": true
   },
   "include": ["src/**/*"],
   "exclude": ["**/*.spec.ts"]

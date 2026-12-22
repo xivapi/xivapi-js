@@ -7,6 +7,9 @@ on:
   pull_request:
     branches: [main]
 
+permissions:
+  contents: read
+
 # Automatically cancel in-progress actions on the same branch
 concurrency:
   group: ${{ github.workflow }}-${{ github.event_name == 'pull_request_target' && github.head_ref || github.ref }}
@@ -19,7 +22,7 @@ jobs:
       pull-requests: read
     outputs:
       code: ${{ steps.filter.outputs.code }}
-      ci: ${{ steps.filter.outputs.ci }}
+      workflows: ${{ steps.filter.outputs.workflows }}
     steps:
       - uses: actions/checkout@v7
       - uses: dorny/paths-filter@v4
@@ -28,17 +31,89 @@ jobs:
           filters: |
             code:
               - 'src/**'
-              - 'test/**'
               - 'package.json'
               - 'pnpm-lock.yaml'
               - 'biome.json'
-            ci:
-              - '.github/workflows/ci.yml'
+            workflows:
+              - '.github/workflows/**'
 
   test:
-    name: Test
+    name: Test (${{ matrix.runtime }})
     needs: changes
-    if: ${{ needs.changes.outputs.code == 'true' || needs.changes.outputs.ci == 'true' }}
+    if: ${{ needs.changes.outputs.code == 'true' || needs.changes.outputs.workflows == 'true' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runtime: node
+            setup: |
+              pnpm/action-setup@v6
+              actions/setup-node@v7
+            install: pnpm ci
+            run: pnpm test -- --coverage
+          - runtime: bun
+            setup: oven-sh/setup-bun@v2
+            install: test -f bun.lock || test -f bun.lockb && bun install --frozen-lockfile || bun install --no-save
+            run: bun test --coverage
+          - runtime: deno
+            setup: denoland/setup-deno@v2
+            install: deno task --quiet --help >/dev/null || true
+            run: deno task test
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Node & pnpm
+        if: matrix.runtime == 'node'
+        uses: pnpm/action-setup@v6
+      - if: matrix.runtime == 'node'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+
+      - name: Bun
+        if: matrix.runtime == 'bun'
+        uses: oven-sh/setup-bun@v2
+
+      - name: Deno
+        if: matrix.runtime == 'deno'
+        uses: denoland/setup-deno@v2
+        with:
+          cache: true
+
+      - name: Install & test
+        shell: bash
+        env:
+          RUNTIME: ${{ matrix.runtime }}
+        run: |
+          case "$RUNTIME" in
+            node)
+              pnpm ci
+              pnpm test
+              ;;
+            bun)
+              if [ -f bun.lock ] || [ -f bun.lockb ]; then
+                bun install --frozen-lockfile
+              else
+                bun install --no-save
+              fi
+              bun test
+              ;;
+            deno)
+              if [ -f deno.lock ]; then
+                deno install --frozen-lockfile
+              else
+                deno install --no-save
+              fi
+              deno task test
+              ;;
+          esac
+
+  biome:
+    name: Biome
+    needs: changes
+    if: ${{ needs.changes.outputs.code == 'true' || needs.changes.outputs.workflows == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -46,23 +121,7 @@ jobs:
       - uses: actions/setup-node@v7
         with:
           node-version: 24.19.0
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm test
-
-  biome:
-    name: Biome (Lint & Format)
-    needs: changes
-    if: ${{ needs.changes.outputs.code == 'true' || needs.changes.outputs.ci == 'true' }}
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: 'pnpm'
-      - run: pnpm install --frozen-lockfile
-
+          cache: "pnpm"
+      - run: pnpm ci
       - name: Check Formatting & Linting
         run: pnpm lint
