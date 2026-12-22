@@ -78,6 +78,13 @@ jobs:
 
       - name: Deno
         if: matrix.runtime == 'deno'
+        uses: pnpm/action-setup@v6
+      - if: matrix.runtime == 'deno'
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: "pnpm"
+      - if: matrix.runtime == 'deno'
         uses: denoland/setup-deno@v2
         with:
           cache: true
@@ -101,12 +108,13 @@ jobs:
               bun test
               ;;
             deno)
+              pnpm ci
               deno task test
               ;;
           esac
 
   biome:
-    name: Biome (Lint & Format)
+    name: Biome
     needs: changes
     if: ${{ needs.changes.outputs.code == 'true' || needs.changes.outputs.workflows == 'true' }}
     runs-on: ubuntu-latest
