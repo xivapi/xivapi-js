@@ -1,3 +1,11 @@
+import type { LogLevel } from "consola";
+
+declare module "ofetch" {
+  interface FetchOptions {
+    dev?: boolean | LogLevel;
+  }
+}
+
 export type AssetQuery = {
   /** Format that the asset should be converted into. */
   format: SchemaFormat;
@@ -6,8 +14,11 @@ export type AssetQuery = {
 };
 
 export type ClientOptions = {
+  /** Language to use for data sheets. */
   language?: SchemaLanguage;
-  verbose?: boolean;
+  /** Enables dev mode, useful for debugging. @default false */
+  dev?: boolean | LogLevel;
+  /** Game version to utilise in queries. @example "latest" */
   version?: GameVersion;
 };
 

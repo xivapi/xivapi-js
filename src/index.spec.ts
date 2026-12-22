@@ -1,4 +1,4 @@
-import consola from "consola";
+import consola, { LogLevels } from "consola";
 import {
   beforeAll,
   beforeEach,
@@ -34,7 +34,8 @@ describe("@xivapi/js", () => {
     });
 
     it("can initialise a custom client", async () => {
-      const xiv = new Client({ language: "ja", verbose: true, version: "7.0" });
+      const xiv = new Client({ language: "ja", dev: true, version: "7.0" });
+      expect(() => new Client({ dev: LogLevels.debug })).not.toThrow();
 
       expectTypeOf(xiv).toExtend<Client>();
       await xiv.sheets.get("Item", 1);
@@ -117,7 +118,7 @@ describe("@xivapi/js", () => {
           Readonly<SearchResponse<Item>>
         >();
         expect(result.data.results[0].fields.Name).toStrictEqual(
-          "Rainbow Drip"
+          "Rainbow Drip",
         );
       }
     });

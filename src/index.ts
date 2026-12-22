@@ -44,10 +44,17 @@ export class Client {
    * ```
    */
   public constructor(options: ClientOptions = {}) {
-    options.verbose ??= false;
+    options.dev ??= false;
     this.#logger = createConsola({
-      defaults: { tag: pkg.name },
-      level: options.verbose ? LogLevels.verbose : LogLevels.info,
+      defaults: {
+        level:
+          typeof options.dev === "boolean"
+            ? options.dev
+              ? LogLevels.verbose
+              : LogLevels.info
+            : options.dev,
+        tag: pkg.name,
+      },
     });
 
     this.#fetch = ofetch.create({
