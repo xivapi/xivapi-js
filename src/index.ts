@@ -46,15 +46,13 @@ export class Client {
   public constructor(options: ClientOptions = {}) {
     options.dev ??= false;
     this.#logger = createConsola({
-      defaults: {
-        level:
-          typeof options.dev === "boolean"
-            ? options.dev
-              ? LogLevels.verbose
-              : LogLevels.info
-            : options.dev,
-        tag: pkg.name,
-      },
+      defaults: { tag: pkg.name },
+      level:
+        typeof options.dev === "boolean"
+          ? options.dev
+            ? LogLevels.verbose
+            : LogLevels.info
+          : options.dev,
     });
 
     this.#fetch = ofetch.create({
@@ -64,7 +62,7 @@ export class Client {
         "User-Agent": `${pkg.name}/${pkg.version} (${runtime}; +${pkg.homepage})`,
       },
       query: { language: options.language, version: options.version },
-      onRequest: async ({ options, request }) => {
+      onRequest: ({ options, request }) => {
         options.query ??= {};
         options.query = Object.fromEntries(
           Object.entries(options.query)
@@ -82,7 +80,7 @@ export class Client {
         );
       },
       onResponse: ({ request, response }) => {
-        const uri = new URL(request);
+        const uri = new URL(request.toString());
         this.#logger.verbose(
           `${(response.ok ? pc.bgGreen : pc.bgRed)(
             pc.black(` ${response.status} `),
